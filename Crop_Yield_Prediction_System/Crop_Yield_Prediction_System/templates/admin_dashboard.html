@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Crop Yield Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --green-dark: #1A3A2A;
+            --green-mid: #2D5A3D;
+            --green-light: #3D7A52;
+            --amber: #E8A838;
+            --amber-light: #F5C96A;
+            --cream: #F7F3ED;
+            --cream-dark: #EDE7DD;
+            --sage: #8FAF82;
+            --text-main: #1A2E1F;
+            --text-muted: #6B7280;
+            --white: #FFFFFF;
+            --border: #E8EDE6;
+            --card-shadow: 0 2px 12px rgba(26,58,42,0.08);
+            --admin-accent: #7C3AED;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cream);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: var(--green-dark);
+            padding: 0 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+        }
+
+        .nav-brand {
+            display: flex; align-items: center; gap: 10px; text-decoration: none;
+        }
+
+        .nav-brand-icon {
+            width: 36px; height: 36px;
+            background: rgba(232,168,56,0.15);
+            border: 1px solid rgba(232,168,56,0.3);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+
+        .nav-brand-text {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            color: var(--white);
+        }
+
+        .admin-pill {
+            background: rgba(124,58,237,0.2);
+            border: 1px solid rgba(124,58,237,0.35);
+            color: #C4B5FD;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 20px;
+        }
+
+        .navbar-links { display: flex; align-items: center; gap: 4px; }
+
+        .navbar-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .navbar-links a:hover, .navbar-links a.active {
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+        }
+
+        .navbar-links a.user-view {
+            background: rgba(143,175,130,0.15);
+            color: var(--sage);
+            border: 1px solid rgba(143,175,130,0.2);
+        }
+
+        .navbar-links a.logout {
+            background: rgba(232,168,56,0.15);
+            color: var(--amber-light);
+            border: 1px solid rgba(232,168,56,0.2);
+        }
+
+        /* LAYOUT */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 36px 24px;
+        }
+
+        /* Admin header */
+        .admin-header-card {
+            background: linear-gradient(135deg, #1A1040 0%, #2D1B69 50%, #3D2A80 100%);
+            border-radius: 16px;
+            padding: 32px 36px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-header-card::after {
+            content: '⚙️';
+            position: absolute;
+            right: 20px;
+            bottom: -20px;
+            font-size: 110px;
+            opacity: 0.07;
+            transform: rotate(10deg);
+        }
+
+        .admin-header-card h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+
+        .admin-header-card p { color: rgba(255,255,255,0.6); font-size: 14.5px; }
+
+        .status-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 12px 18px;
+            flex-shrink: 0;
+        }
+
+        .status-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: #4ADE80;
+            box-shadow: 0 0 8px rgba(74,222,128,0.6);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 8px rgba(74,222,128,0.6); }
+            50% { box-shadow: 0 0 14px rgba(74,222,128,0.9); }
+        }
+
+        .status-chip span {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(26,58,42,0.12);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+
+        .stat-card.users::after { background: linear-gradient(90deg, #27AE60, #2ECC71); }
+        .stat-card.predictions::after { background: linear-gradient(90deg, var(--amber), var(--amber-light)); }
+        .stat-card.status::after { background: linear-gradient(90deg, var(--admin-accent), #A78BFA); }
+
+        .stat-icon {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card.users .stat-icon { background: #F0FDF4; }
+        .stat-card.predictions .stat-icon { background: #FEF9EC; }
+        .stat-card.status .stat-icon { background: #F5F3FF; }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .stat-value.active-text {
+            font-size: 20px;
+            color: #27AE60;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Actions grid */
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 16px;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+        }
+
+        .action-card {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 24px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--green-mid);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .action-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(26,58,42,0.15); border-color: transparent; }
+        .action-card:hover::before { opacity: 1; }
+
+        .action-card * { position: relative; z-index: 1; }
+
+        .action-card .ac-icon {
+            font-size: 34px;
+            margin-bottom: 12px;
+            display: block;
+            transition: transform 0.2s;
+        }
+
+        .action-card:hover .ac-icon { transform: scale(1.1); }
+
+        .action-card .ac-label {
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: color 0.2s;
+        }
+
+        .action-card:hover .ac-label { color: var(--white); }
+
+        .action-card .ac-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            transition: color 0.2s;
+        }
+
+        .action-card:hover .ac-desc { color: rgba(255,255,255,0.65); }
+
+        .coming-soon {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--cream);
+            color: var(--text-muted);
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-top: 6px;
+            border: 1px solid var(--border);
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .action-card:hover .coming-soon {
+            background: rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.7);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: var(--green-dark);
+            color: var(--white);
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.35s;
+            z-index: 999;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        @media (max-width: 640px) {
+            .navbar { padding: 0 16px; }
+            .container { padding: 20px 16px; }
+            .admin-header-card { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <a href="/admin/dashboard" class="nav-brand">
+                <div class="nav-brand-icon">🌾</div>
+                <span class="nav-brand-text">CropYield AI</span>
+            </a>
+            <span class="admin-pill">Admin</span>
+        </div>
+        <div class="navbar-links">
+            <a href="/admin/dashboard" class="active">Dashboard</a>
+            <a href="/dashboard" class="user-view">User View</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="admin-header-card">
+            <div>
+                <h1>Admin Dashboard 👨‍💼</h1>
+                <p>Monitor system statistics and manage the platform</p>
+            </div>
+            <div class="status-chip">
+                <div class="status-dot"></div>
+                <span>System Active</span>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card users">
+                <div class="stat-icon">👥</div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value" id="totalUsers">—</div>
+            </div>
+            <div class="stat-card predictions">
+                <div class="stat-icon">📊</div>
+                <div class="stat-label">Total Predictions</div>
+                <div class="stat-value" id="totalPredictions">—</div>
+            </div>
+            <div class="stat-card status">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-label">System Status</div>
+                <div class="stat-value active-text">
+                    <span>✓</span> Active
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Admin Actions</div>
+        <div class="actions-grid">
+            <div class="action-card" onclick="showToast('👥 User Management coming soon')">
+                <span class="ac-icon">👥</span>
+                <div class="ac-label">Manage Users</div>
+                <div class="ac-desc">View and manage accounts</div>
+                <span class="coming-soon">Coming soon</span>
+            </div>
+            <div class="action-card" onclick="showToast('📊 Dataset Manager coming soon')">
+                <span class="ac-icon">📊</span>
+                <div class="ac-label">Dataset</div>
+                <div class="ac-desc">Upload and manage training data</div>
+                <span class="coming-soon">Coming soon</span>
+            </div>
+            <div class="action-card" onclick="showToast('🤖 Model retraining coming soon')">
+                <span class="ac-icon">🤖</span>
+                <div class="ac-label">Retrain Model</div>
+                <div class="ac-desc">Trigger ML pipeline runs</div>
+                <span class="coming-soon">Coming soon</span>
+            </div>
+            <div class="action-card" onclick="showToast('📈 Reports coming soon')">
+                <span class="ac-icon">📈</span>
+                <div class="ac-label">Reports</div>
+                <div class="ac-desc">Generate and export analytics</div>
+                <span class="coming-soon">Coming soon</span>
+            </div>
+            <div class="action-card" onclick="showToast('⚙️ System Settings coming soon')">
+                <span class="ac-icon">⚙️</span>
+                <div class="ac-label">Settings</div>
+                <div class="ac-desc">Configure system parameters</div>
+                <span class="coming-soon">Coming soon</span>
+            </div>
+            <div class="action-card" onclick="showToast('📝 System Logs coming soon')">
+                <span class="ac-icon">📝</span>
+                <div class="ac-label">System Logs</div>
+                <div class="ac-desc">View audit and error logs</div>
+                <span class="coming-soon">Coming soon</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span id="toastMsg">Feature coming soon!</span>
+    </div>
+
+    <script>
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Load admin stats from API
+        async function loadAdminStats() {
+            try {
+                const response = await fetch('/admin/stats');
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('totalUsers').textContent = data.total_users ?? '—';
+                    document.getElementById('totalPredictions').textContent = data.total_predictions ?? '—';
+                }
+            } catch (err) {
+                console.error('Failed to load admin stats:', err);
+            }
+        }
+
+        loadAdminStats();
+    </script>
+</body>
+</html>

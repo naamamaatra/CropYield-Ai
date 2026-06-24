@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Crop Yield Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --green-dark: #1A3A2A;
+            --green-mid: #2D5A3D;
+            --green-light: #3D7A52;
+            --amber: #E8A838;
+            --amber-light: #F5C96A;
+            --cream: #F7F3ED;
+            --cream-dark: #EDE7DD;
+            --sage: #8FAF82;
+            --text-main: #1A2E1F;
+            --text-muted: #6B7280;
+            --white: #FFFFFF;
+            --border: #E8EDE6;
+            --card-shadow: 0 2px 12px rgba(26,58,42,0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cream);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: var(--green-dark);
+            padding: 0 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-brand-icon {
+            width: 36px; height: 36px;
+            background: rgba(232,168,56,0.15);
+            border: 1px solid rgba(232,168,56,0.3);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+
+        .nav-brand-text {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            color: var(--white);
+        }
+
+        .navbar-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .navbar-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .navbar-links a:hover, .navbar-links a.active {
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+        }
+
+        .navbar-links a.logout {
+            background: rgba(232,168,56,0.15);
+            color: var(--amber-light);
+            border: 1px solid rgba(232,168,56,0.2);
+        }
+
+        .navbar-links a.logout:hover {
+            background: rgba(232,168,56,0.25);
+        }
+
+        /* MAIN */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* Welcome */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 70%, var(--green-light) 100%);
+            border-radius: 16px;
+            padding: 32px 36px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .welcome-banner::after {
+            content: '🌾';
+            position: absolute;
+            right: 30px;
+            bottom: -20px;
+            font-size: 120px;
+            opacity: 0.08;
+            transform: rotate(-5deg);
+        }
+
+        .welcome-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+
+        .welcome-text p {
+            color: rgba(255,255,255,0.65);
+            font-size: 14.5px;
+        }
+
+        .welcome-badge {
+            background: rgba(232,168,56,0.15);
+            border: 1px solid rgba(232,168,56,0.3);
+            border-radius: 12px;
+            padding: 12px 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .welcome-badge .badge-label {
+            font-size: 11px;
+            color: var(--amber-light);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        .welcome-badge .badge-val {
+            font-family: 'Poppins', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--white);
+            margin-top: 2px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 22px 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(26,58,42,0.12);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .stat-card.total::before { background: linear-gradient(90deg, var(--green-mid), var(--sage)); }
+        .stat-card.avg::before { background: linear-gradient(90deg, var(--amber), var(--amber-light)); }
+        .stat-card.max::before { background: linear-gradient(90deg, #27AE60, #2ECC71); }
+        .stat-card.min::before { background: linear-gradient(90deg, #8B5CF6, #A78BFA); }
+
+        .stat-icon {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card.total .stat-icon { background: #EFF8F2; }
+        .stat-card.avg .stat-icon { background: #FEF9EC; }
+        .stat-card.max .stat-icon { background: #F0FDF4; }
+        .stat-card.min .stat-icon { background: #F5F3FF; }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .stat-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Quick Actions */
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 16px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .action-btn {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 24px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+            border-color: transparent;
+        }
+
+        .action-btn.primary .action-title { color: var(--white); }
+        .action-btn.primary .action-desc { color: rgba(255,255,255,0.7); }
+
+        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(26,58,42,0.15); }
+
+        .action-icon {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .action-btn.primary .action-icon { background: rgba(255,255,255,0.15); }
+        .action-btn:not(.primary) .action-icon { background: var(--cream); }
+
+        .action-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .action-desc {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Table */
+        .table-section {
+            background: var(--white);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 22px 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-header h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .table-badge {
+            background: var(--cream);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--green-mid);
+            border: 1px solid var(--border);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        table thead { background: #FAFAF8; }
+
+        table th {
+            padding: 13px 18px;
+            text-align: left;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        table td {
+            padding: 14px 18px;
+            font-size: 14px;
+            border-bottom: 1px solid #F3F4F2;
+            color: var(--text-main);
+        }
+
+        table tr:last-child td { border-bottom: none; }
+        table tbody tr { transition: background 0.15s; }
+        table tbody tr:hover { background: #F9FBF8; }
+
+        .yield-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #EFF8F2;
+            color: #27AE60;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .crop-tag {
+            display: inline-block;
+            background: var(--cream);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .no-data .no-data-icon { font-size: 48px; margin-bottom: 12px; }
+
+        .no-data p { margin-bottom: 6px; }
+
+        .no-data a {
+            color: var(--green-light);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 640px) {
+            .quick-actions { grid-template-columns: 1fr; }
+            .welcome-badge { display: none; }
+            .navbar { padding: 0 16px; }
+            .container { padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/dashboard" class="nav-brand">
+            <div class="nav-brand-icon">🌾</div>
+            <span class="nav-brand-text">CropYield AI</span>
+        </a>
+        <div class="navbar-links">
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/predict">Predict</a>
+            <a href="/history">History</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h1 id="welcomeTitle">Welcome back! 👋</h1>
+                <p>Predict crop yields using environmental and agricultural factors.</p>
+            </div>
+            <div class="welcome-badge">
+                <div class="badge-label">Total Predictions</div>
+                <div class="badge-val" id="badgeTotalPredictions">0</div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="stat-icon">📊</div>
+                <div class="stat-label">Total Predictions</div>
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-sub">All time</div>
+            </div>
+            <div class="stat-card avg">
+                <div class="stat-icon">📈</div>
+                <div class="stat-label">Average Yield</div>
+                <div class="stat-value" id="statAvg">0.00</div>
+                <div class="stat-sub">tons / hectare</div>
+            </div>
+            <div class="stat-card max">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-label">Maximum Yield</div>
+                <div class="stat-value" id="statMax">0.00</div>
+                <div class="stat-sub">tons / hectare</div>
+            </div>
+            <div class="stat-card min">
+                <div class="stat-icon">📉</div>
+                <div class="stat-label">Minimum Yield</div>
+                <div class="stat-value" id="statMin">0.00</div>
+                <div class="stat-sub">tons / hectare</div>
+            </div>
+        </div>
+
+        <div class="section-title">Quick Actions</div>
+        <div class="quick-actions">
+            <a href="/predict" class="action-btn primary">
+                <div class="action-icon">🔮</div>
+                <div>
+                    <div class="action-title">New Prediction</div>
+                    <div class="action-desc">Enter field data and get instant yield forecast</div>
+                </div>
+            </a>
+            <a href="/history" class="action-btn">
+                <div class="action-icon">📋</div>
+                <div>
+                    <div class="action-title">View History</div>
+                    <div class="action-desc">Browse and search all past predictions</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="table-section">
+            <div class="table-header">
+                <h2>Recent Predictions</h2>
+                <span class="table-badge">Last 10</span>
+            </div>
+            <div id="tableContainer">
+                <div class="no-data">
+                    <div class="no-data-icon">🌱</div>
+                    <p>Loading predictions…</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/dashboard/data');
+                if (!response.ok) return;
+                const data = await response.json();
+
+                // Welcome title
+                if (data.username) {
+                    document.getElementById('welcomeTitle').textContent = `Welcome back, ${data.username}! 👋`;
+                }
+
+                // Stats
+                const stats = data.stats || {};
+                const total = stats.total_predictions || 0;
+                document.getElementById('badgeTotalPredictions').textContent = total;
+                document.getElementById('statTotal').textContent = total;
+                document.getElementById('statAvg').textContent = stats.avg_yield ? parseFloat(stats.avg_yield).toFixed(2) : '0.00';
+                document.getElementById('statMax').textContent = stats.max_yield ? parseFloat(stats.max_yield).toFixed(2) : '0.00';
+                document.getElementById('statMin').textContent = stats.min_yield ? parseFloat(stats.min_yield).toFixed(2) : '0.00';
+
+                // Table
+                const predictions = data.predictions || [];
+                const container = document.getElementById('tableContainer');
+                if (predictions.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-data">
+                            <div class="no-data-icon">🌱</div>
+                            <p>No predictions yet.</p>
+                            <p><a href="/predict">Make your first prediction →</a></p>
+                        </div>`;
+                } else {
+                    const rows = predictions.map(pred => `
+                        <tr>
+                            <td>${(pred.created_at || '').substring(0, 10)}</td>
+                            <td><span class="crop-tag">${pred.crop_type || 'N/A'}</span></td>
+                            <td>${pred.rainfall ?? ''}</td>
+                            <td>${pred.temperature ?? ''}</td>
+                            <td>${pred.humidity ?? ''}</td>
+                            <td>${pred.fertilizer ?? ''}</td>
+                            <td><span class="yield-chip">🌱 ${parseFloat(pred.predicted_yield).toFixed(2)} t/ha</span></td>
+                        </tr>`).join('');
+                    container.innerHTML = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Crop</th>
+                                    <th>Rainfall (mm)</th>
+                                    <th>Temp (°C)</th>
+                                    <th>Humidity (%)</th>
+                                    <th>Fertilizer (kg)</th>
+                                    <th>Predicted Yield</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>`;
+                }
+            } catch (err) {
+                console.error('Failed to load dashboard data:', err);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

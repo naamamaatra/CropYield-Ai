@@ -1,0 +1,91 @@
+CROP YIELD PREDICTION SYSTEM
+============================
+
+Quick Setup Instructions
+
+1. EXTRACT FILES
+   - Extract the ZIP file to your desired location
+
+2. OPEN TERMINAL/COMMAND PROMPT
+   - Navigate to: Crop_Yield_Prediction_System folder
+   - Command: cd Crop_Yield_Prediction_System
+
+3. INSTALL DEPENDENCIES
+   - Run: pip install -r requirements.txt
+   - Wait for installation to complete
+
+4. TRAIN MODEL (IMPORTANT!)
+   - Run: python train_model.py
+   - Wait for model training to complete
+   - You should see performance metrics output
+   - A file named "crop_model.pkl" will be created
+
+5. RUN APPLICATION
+   - Run: python app.py
+   - You should see: "Running on http://127.0.0.1:5000"
+
+6. OPEN IN BROWSER
+   - Go to: http://localhost:5000
+   - You should see the login page
+
+7. CREATE ACCOUNT
+   - Click "Register here"
+   - Enter username, email, and password
+   - Submit the form
+
+8. LOGIN
+   - Use your created credentials to login
+   - You should see the dashboard
+
+9. MAKE PREDICTION
+   - Click "Make Prediction"
+   - Fill in the form with agricultural data
+   - Click "Predict Yield"
+   - View your crop yield prediction!
+
+TROUBLESHOOTING
+===============
+
+Q: "python command not found"
+A: Try "python3" instead or "py" on Windows
+
+Q: "ModuleNotFoundError"
+A: Run "pip install -r requirements.txt" again
+
+Q: "Port 5000 already in use"
+A: Change port in app.py (line with app.run)
+
+Q: "crop_model.pkl not found"
+A: Run "python train_model.py" to create the model
+
+Q: Login not working
+A: Make sure you registered first and used correct credentials
+
+SYSTEM REQUIREMENTS
+===================
+- Python 3.8 or higher
+- 2GB RAM
+- 500MB disk space
+- Any modern web browser
+
+IMPORTANT FILES
+===============
+- app.py: Main application
+- train_model.py: Model training
+- README.md: Full documentation
+- INSTALLATION_GUIDE.md: Detailed setup guide
+- requirements.txt: Python dependencies
+
+FEATURES
+========
+✓ User authentication (login/register)
+✓ Crop yield prediction using ML
+✓ Prediction history and statistics
+✓ Dashboard with analytics
+✓ Responsive design
+✓ Database persistence
+✓ Admin panel
+
+For detailed documentation, see README.md
+
+Happy Predicting! 🌾

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Yield Prediction - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --green-dark: #1A3A2A;
+            --green-mid: #2D5A3D;
+            --green-light: #3D7A52;
+            --amber: #E8A838;
+            --amber-light: #F5C96A;
+            --cream: #F7F3ED;
+            --cream-dark: #EDE7DD;
+            --sage: #8FAF82;
+            --slate: #4A5568;
+            --text-main: #1A2E1F;
+            --text-muted: #6B7280;
+            --white: #FFFFFF;
+            --error: #C0392B;
+            --success: #27AE60;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--green-dark);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Layered ambient background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 80%, rgba(61,122,82,0.28) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 20%, rgba(232,168,56,0.14) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 50% 50%, rgba(45,90,61,0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Decorative grid pattern */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(143,175,130,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(143,175,130,0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        /* Floating grain dots */
+        .bg-dots {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .dot {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(143,175,130,0.35);
+            animation: floatDot linear infinite;
+        }
+
+        @keyframes floatDot {
+            0%  { transform: translateY(110vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 0.5; }
+            100%{ transform: translateY(-10vh) scale(1.3); opacity: 0; }
+        }
+
+        /* Split layout: left panel + right card */
+        .layout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 860px;
+        }
+
+        /* Left decorative panel */
+        .side-panel {
+            flex: 0 0 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            animation: slideLeft 0.7s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @keyframes slideLeft {
+            from { opacity: 0; transform: translateX(-24px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .side-hero {
+            font-size: 80px;
+            line-height: 1;
+            filter: drop-shadow(0 8px 20px rgba(0,0,0,0.3));
+            animation: bobble 4s ease-in-out infinite;
+        }
+
+        @keyframes bobble {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-8px); }
+        }
+
+        .side-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--white);
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+
+        .side-title span {
+            color: var(--amber-light);
+        }
+
+        .side-desc {
+            font-size: 14.5px;
+            color: rgba(255,255,255,0.55);
+            line-height: 1.65;
+        }
+
+        .side-features {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .feat-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--amber);
+            flex-shrink: 0;
+            box-shadow: 0 0 8px rgba(232,168,56,0.5);
+        }
+
+        /* Card */
+        .card {
+            background: var(--white);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.06);
+            animation: cardIn 0.65s cubic-bezier(0.22,1,0.36,1) both 0.1s;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(28px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .card-top {
+            background: linear-gradient(150deg, var(--green-dark) 0%, var(--green-mid) 55%, var(--green-light) 100%);
+            padding: 32px 36px 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative circle in card top */
+        .card-top::before {
+            content: '';
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+            pointer-events: none;
+        }
+
+        .card-top::after {
+            content: '🌾';
+            position: absolute;
+            right: -8px;
+            bottom: -22px;
+            font-size: 100px;
+            opacity: 0.07;
+            transform: rotate(-10deg);
+            pointer-events: none;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .brand-icon {
+            width: 44px; height: 44px;
+            background: rgba(232,168,56,0.18);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            border: 1px solid rgba(232,168,56,0.35);
+            flex-shrink: 0;
+        }
+
+        .card-top h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: -0.3px;
+        }
+
+        .card-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(232,168,56,0.15);
+            border: 1px solid rgba(232,168,56,0.25);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--amber-light);
+            letter-spacing: 0.4px;
+            margin-top: 4px;
+        }
+
+        .card-top p {
+            color: rgba(255,255,255,0.6);
+            font-size: 13.5px;
+            margin-top: 6px;
+        }
+
+        .card-body {
+            padding: 32px 36px 36px;
+        }
+
+        .form-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            pointer-events: none;
+            opacity: 0.45;
+            line-height: 1;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 42px 12px 42px;
+            border: 1.5px solid #E3E8E1;
+            border-radius: 11px;
+            font-size: 14.5px;
+            font-family: 'Inter', sans-serif;
+            background: #FAFBF9;
+            color: var(--text-main);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--green-light);
+            background: var(--white);
+            box-shadow: 0 0 0 3.5px rgba(61,122,82,0.11);
+        }
+
+        .form-group input::placeholder { color: #C0C8BB; }
+
+        /* Eye toggle */
+        .eye-btn {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            opacity: 0.4;
+            transition: opacity 0.2s;
+            padding: 4px;
+            line-height: 1;
+        }
+        .eye-btn:hover { opacity: 0.75; }
+
+        .error-msg {
+            display: none;
+            font-size: 13px;
+            color: var(--error);
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: #FEF2F2;
+            border-radius: 9px;
+            border-left: 3px solid var(--error);
+            align-items: center;
+            gap: 8px;
+        }
+        .error-msg.visible { display: flex; animation: shake 0.4s; }
+
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20%,60%  { transform: translateX(-5px); }
+            40%,80%  { transform: translateX(5px); }
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-light) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 16px rgba(45,90,61,0.35);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(45,90,61,0.42); }
+        .btn:active { transform: translateY(0); box-shadow: 0 3px 10px rgba(45,90,61,0.3); }
+
+        .btn .btn-loader {
+            display: none;
+            width: 18px; height: 18px;
+            border: 2.5px solid rgba(255,255,255,0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        .btn.loading .btn-text { display: none; }
+        .btn.loading .btn-loader { display: block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: var(--green-light);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.15s;
+        }
+        .auth-footer a:hover { color: var(--amber); }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #E8ECE6;
+        }
+        .divider-text {
+            font-size: 12px;
+            color: #B0B9AB;
+            font-weight: 500;
+        }
+
+        /* Responsive: hide side panel on mobile */
+        @media (max-width: 720px) {
+            .side-panel { display: none; }
+            .layout { max-width: 420px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-dots" id="bgDots"></div>
+
+    <div class="layout">
+        <!-- Left panel -->
+        <div class="side-panel">
+            <div class="side-hero">🌾</div>
+            <div class="side-title">Predict harvests<br>with <span>AI precision</span></div>
+            <div class="side-desc">Enter environmental and field data to get instant, data-driven crop yield forecasts.</div>
+            <div class="side-features">
+                <div class="feat-item"><div class="feat-dot"></div>Real-time yield forecasting</div>
+                <div class="feat-item"><div class="feat-dot"></div>Historical prediction tracking</div>
+                <div class="feat-item"><div class="feat-dot"></div>Multi-crop & soil analysis</div>
+                <div class="feat-item"><div class="feat-dot"></div>Weather-aware modelling</div>
+            </div>
+        </div>
+
+        <!-- Auth card -->
+        <div class="card">
+            <div class="card-top">
+                <div class="brand-row">
+                    <div class="brand-icon">🌾</div>
+                    <h1>CropYield AI</h1>
+                </div>
+                <div class="card-badge">🔒 Secure Sign In</div>
+                <p>Access your prediction dashboard</p>
+            </div>
+
+            <div class="card-body">
+                <div class="form-section-label">Your credentials</div>
+                <form id="loginForm" novalidate>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <div class="input-wrap">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">
+                            Password
+                        </label>
+                        <div class="input-wrap">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                            <button type="button" class="eye-btn" id="eyeBtn" aria-label="Toggle password visibility">👁</button>
+                        </div>
+                    </div>
+
+                    <div class="error-msg" id="errorMsg">
+                        <span>⚠️</span>
+                        <span id="errorText"></span>
+                    </div>
+
+                    <button type="submit" class="btn" id="submitBtn">
+                        <span class="btn-text">Sign In →</span>
+                        <span class="btn-loader"></span>
+                    </button>
+                </form>
+
+                <div class="divider"><span class="divider-text">New to CropYield AI?</span></div>
+
+                <div class="auth-footer">
+                    Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Floating dots
+        const container = document.getElementById('bgDots');
+        for (let i = 0; i < 26; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            dot.style.left = Math.random() * 100 + 'vw';
+            dot.style.animationDuration = (9 + Math.random() * 14) + 's';
+            dot.style.animationDelay = (Math.random() * 12) + 's';
+            const size = 2 + Math.random() * 5;
+            dot.style.width = dot.style.height = size + 'px';
+            container.appendChild(dot);
+        }
+
+        // Eye toggle
+        const eyeBtn = document.getElementById('eyeBtn');
+        const pwdInput = document.getElementById('password');
+        eyeBtn.addEventListener('click', () => {
+            const show = pwdInput.type === 'password';
+            pwdInput.type = show ? 'text' : 'password';
+            eyeBtn.textContent = show ? '🙈' : '👁';
+        });
+
+        // Form submit
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMsg');
+            const errorText = document.getElementById('errorText');
+            const btn = document.getElementById('submitBtn');
+
+            errorDiv.classList.remove('visible');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                btn.classList.remove('loading');
+                btn.disabled = false;
+
+                if (data.success) {
+                    btn.style.background = 'linear-gradient(135deg, #27AE60, #2ECC71)';
+                    btn.querySelector('.btn-text').textContent = '✓ Redirecting…';
+                    setTimeout(() => { window.location.href = '/dashboard'; }, 600);
+                } else {
+                    errorText.textContent = data.message;
+                    errorDiv.classList.add('visible');
+                    document.getElementById('password').value = '';
+                    document.getElementById('password').focus();
+                }
+            } catch (error) {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                errorText.textContent = 'An error occurred. Please try again.';
+                errorDiv.classList.add('visible');
+            }
+        });
+    </script>
+</body>
+</html>
